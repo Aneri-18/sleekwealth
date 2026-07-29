@@ -2,10 +2,6 @@ import type { Metadata } from 'next'
 import { getAllPosts, getNavPosts } from '../data/posts-server'
 import BlogIndexClient, { type GalleryPost } from './BlogIndexClient'
 
-const RATIOS: Record<string, string> = {
-  'the-three-types-of-luxury-consumers': '3/4',
-}
-
 export const metadata: Metadata = {
   title: 'The Blog — Sleek Wealth',
   description: 'The thinking behind the work. Delve into the world of Luxury, one blog at a time.',
@@ -30,7 +26,12 @@ export default function BlogPage() {
     read: `${p.readingTime} min read`,
     author: p.authorName,
     category: p.category,
-    ratio: RATIOS[p.slug] ?? '4/3',
+    // Card shape follows the real photo — a hardcoded per-slug map used to force
+    // every post but one into a 4:3 landscape box, squashing/cropping any other
+    // vertical upload. Falls back to 4:3 only when dimensions are missing.
+    ratio: p.featuredImageWidth && p.featuredImageHeight
+      ? `${p.featuredImageWidth}/${p.featuredImageHeight}`
+      : '4/3',
   }))
   const navPosts = getNavPosts()
 

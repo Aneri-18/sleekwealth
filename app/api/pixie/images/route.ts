@@ -31,9 +31,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Invalid slug' }, { status: 400 })
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer())
-  const metadata = await sharp(buffer).metadata()
-  if (!metadata.width || !metadata.height) {
+  const rawBuffer = Buffer.from(await file.arrayBuffer())
+  // Phone photos commonly carry an EXIF orientation tag rather than storing pixels
+  // pre-rotated — sharp's metadata() reports the raw (pre-rotation) width/height,
+  // which would mismatch how the photo actually displays. .rotate() with no args
+  // bakes the EXIF orientation into the pixels so the saved file and its reported
+  // dimensions always agree with what the photo visually looks like.
+  const { data: buffer, info } = await sharp(rawBuffer).rotate().toBuffer({ resolveWithObject: true })
+  if (!info.width || !info.height) {
     return NextResponse.json({ error: 'Could not read image dimensions' }, { status: 400 })
   }
 
@@ -48,7 +53,7 @@ export async function POST(request: NextRequest) {
 
   return NextResponse.json({
     src: `/blog/${slug}/${filename}`,
-    width: metadata.width,
-    height: metadata.height,
+    width: info.width,
+    height: info.height,
   })
 }

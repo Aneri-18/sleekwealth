@@ -190,18 +190,25 @@ export default function BlogPostClient({ post, navPosts, stripPosts, previousPos
           <span>←</span>
           <span>The Blog.</span>
         </a>
-        <div className="mx-auto w-full max-w-[560px]">
+        <div
+          className="relative mx-auto w-full max-w-[560px] overflow-hidden rounded-sw"
+          style={
+            post.featuredImageWidth && post.featuredImageHeight
+              ? { aspectRatio: `${post.featuredImageWidth} / ${post.featuredImageHeight}`, maxHeight: '65vh' }
+              : { maxHeight: '65vh' }
+          }
+        >
           <Image
             src={post.featuredImage}
             alt={post.featuredImageAlt || post.title}
-            width={post.featuredImageWidth}
-            height={post.featuredImageHeight}
+            fill
             sizes="(max-width: 600px) 90vw, 560px"
             quality={95}
             priority
-            className="mx-auto block rounded-sw"
-            style={{ width: 'auto', height: 'auto', maxWidth: '100%', maxHeight: '65vh' }}
+            className="object-contain"
           />
+        </div>
+        <div className="mx-auto w-full max-w-[560px]">
           {post.featuredImageCaption && (
             <p className="mt-3 text-center font-satoshi text-[13px] text-parchment/60">
               {post.featuredImageCaption}
